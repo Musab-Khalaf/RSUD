@@ -1,255 +1,252 @@
-
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="ar">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Musab Khalaf - X</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>جداول الباقات — تحميل</title>
 
-  <!-- Open Graph / Facebook -->
-  <meta property="og:title" content="Musab Khalaf - Portfolio" />
-  <meta property="og:description" content="Official portfolio of Musab Khalaf. Web developer & designer." />
-  <meta property="og:image" content="images/profile.png" />
-  <meta property="og:url" content="https://musabkhalaf.github.io/" />
-  <meta property="og:type" content="website" />
-
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Musab Khalaf - Portfolio" />
-  <meta name="twitter:description" content="Official portfolio of Musab Khalaf. Web developer & designer." />
-  <meta name="twitter:image" content="images/profile.png" />
+  <!-- Open Graph (لو تحتاجها) -->
+  <meta property="og:title" content="الباقات الدائمة مسبقة الدفع">
+  <meta property="og:description" content="جميع باقات الخطوط مسبقة الدفع – يومية، أسبوعية، شهرية، وباقات 90 يوم.">
+  <meta property="og:image" content="https://c.top4top.io/p_3631yujob1.jpg">
+  <meta property="og:url" content="https://yourdomain.com">
+  <meta property="og:type" content="website">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
 
   <style>
-    * {
-      box-sizing: border-box;
+    :root{
+      --bg: #0f1724;         /* خلفية شاشة التحميل */
+      --card: #0b1220;
+      --accent: #f7d07a;     /* لون التعبئة */
+      --muted: #9aa4b2;
+      --glass: rgba(255,255,255,0.04);
     }
 
-    body {
-      margin: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #0f1113;
-      color: white;
+    html,body{ height:100%; margin:0; direction:rtl; font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif; background:#fafafa; color:#111; }
+
+    /* -------- شاشة التحميل (overlay) -------- */
+    .loader-overlay{
+      position:fixed;
+      inset:0;
+      background:linear-gradient(180deg, rgba(6,10,15,0.95), rgba(11,17,26,0.95));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+      flex-direction:column;
+      gap:20px;
+      transition:opacity .6s ease, visibility .6s ease;
     }
 
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px 10%;
-      gap: 10px;
+    .loader-card{
+      width:320px;
+      max-width:90%;
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border-radius:18px;
+      padding:28px 20px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      border: 1px solid rgba(255,255,255,0.04);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:14px;
+      backdrop-filter: blur(6px);
     }
 
-    .logo {
-      font-size: 32px;
-      font-weight: bold;
+    /* الدائرة */
+    .progress-wrap{
+      width:150px;
+      height:150px;
+      display:grid;
+      place-items:center;
+      position:relative;
     }
 
-    .logo span {
-      color: #33aaff;
+    .progress{
+      --perc: 0; /* سيتم تحديثها بواسطة JS (0..100) */
+      width:150px;
+      height:150px;
+      border-radius:50%;
+      background:
+        conic-gradient(var(--accent) calc(var(--perc)*1%), rgba(255,255,255,0.08) 0%);
+      display:grid;
+      place-items:center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5), inset 0 -6px 24px rgba(255,255,255,0.02);
+      transition: background .15s linear;
     }
 
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 15px;
+    /* حلقة داخلية بيضاء شفافة */
+    .progress::after{
+      content:"";
+      width:110px;
+      height:110px;
+      border-radius:50%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.95));
+      display:block;
+      box-shadow: 0 2px 12px rgba(15,20,30,0.12);
     }
 
-    nav a {
-      text-decoration: none;
-      color: white;
-      font-size: 16px;
+    /* النص في داخل الدائرة (الوقت/%) */
+    .progress-label{
+      position:absolute;
+      text-align:center;
+      font-weight:700;
+      font-size:20px;
+      color:#0b1220;
+    }
+    .progress-sub{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:6px;
+      font-weight:600;
     }
 
-    .hero {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      padding: 50px 5%;
-      gap: 40px;
+    /* نص الترحيب أسفل الدائرة */
+    .loader-text{
+      text-align:center;
+      color:#e6eef6;
+      font-size:15px;
+      line-height:1.46;
+    }
+    .loader-small{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:6px;
     }
 
-    .hero-text {
-      flex: 1;
-      min-width: 280px;
-      max-width: 500px;
+    /* تأثير اختفاء */
+    .hidden { opacity:0; visibility:hidden; pointer-events:none; }
+
+    /* --- بقية الصفحة (المحتوى) --- */
+    .page {
+      max-width:900px;
+      margin:36px auto;
+      padding:12px;
     }
 
-    .hero-text h2 {
-      color: #33aaff;
-      font-size: 18px;
-      margin-bottom: 10px;
+    /* الجدول (مقتطف من كودك الأصلي) */
+    .card{
+      background:#fff;
+      border-radius:8px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.06);
+      overflow:hidden;
+      border:1px solid #d0d7df;
     }
-
-    .hero-text h1 {
-      font-size: 42px;
-      margin: 0;
+    .table-header{
+      background:#f7d07a;
+      padding:12px 16px;
+      text-align:center;
+      font-weight:700;
+      color:#222;
     }
+    table{ width:100%; border-collapse:collapse; }
+    thead th{ background:#f1f5f9; padding:10px; border-bottom:2px solid #ddd; text-align:center; }
+    tbody td{ padding:10px; text-align:center; border-bottom:1px solid #eee; }
 
-    .hero-text h1 span {
-      color: #33aaff;
-    }
-
-    .hero-text p {
-      font-size: 20px;
-      margin: 20px 0;
-    }
-
-    .hero-text p span {
-      color: #33aaff;
-      font-weight: bold;
-    }
-
-    .cv-btn {
-      background-color: #33aaff;
-      border: none;
-      padding: 12px 24px;
-      border-radius: 30px;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
-      margin-top: 10px;
-    }
-
-    .social-icons {
-      margin-top: 30px;
-    }
-
-    .social-icons a {
-      margin-right: 10px;
-      font-size: 24px;
-      color: white;
-      text-decoration: none;
-    }
-
-    .hero-image {
-      position: relative;
-      flex: 1;
-      min-width: 280px;
-      max-width: 400px;
-      text-align: center;
-    }
-
-    .hero-image img {
-      width: 100%;
-      max-width: 350px;
-      z-index: 3;
-      position: relative;
-    }
-
-    .blue-bg {
-      position: absolute;
-      background-color: #33aaff;
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 1;
-    }
-
-    footer {
-      text-align: center;
-      padding: 20px;
-      color: #777;
-      font-size: 14px;
-    }
-
-    /* Media Queries */
-    @media (max-width: 768px) {
-      header {
-        flex-direction: column;
-        text-align: center;
-      }
-
-      nav {
-        justify-content: center;
-      }
-
-      .hero {
-        flex-direction: column-reverse;
-        text-align: center;
-      }
-
-      .hero-text h1 {
-        font-size: 36px;
-      }
-
-      .hero-text p {
-        font-size: 18px;
-      }
-
-      .hero-image .blue-bg {
-        width: 300px;
-        height: 300px;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .hero-text h1 {
-        font-size: 28px;
-      }
-
-      .hero-text p {
-        font-size: 16px;
-      }
-
-      .cv-btn {
-        width: 100%;
-        display: block;
-        margin: 10px auto;
-      }
-
-      .social-icons {
-        display: flex;
-        justify-content: center;
-        flex-wrap: wrap;
-      }
+    @media (max-width:520px){
+      .loader-card{ padding:20px; width:92%; }
+      .progress{ width:130px; height:130px; }
+      .progress::after{ width:95px; height:95px; }
     }
   </style>
-  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
 </head>
 <body>
 
-  <header>
-    <div class="logo">Musab<span>Khalaf</span></div>
-    <nav>
-      <a href="#">Home</a>
-      <a href="#">About</a>
-      <a href="#">Services</a>
-      <a href="#">Skills</a>
-      <a href="#">Contact</a>
-    </nav>
-  </header>
-
-  <section class="hero">
-    <div class="hero-text">
-      <h2>Hello, I'm</h2>
-      <h1>Musab<span> Khalaf</span></h1>
-      <p>A passionate <span>Web Developer</span> & Designer</p>
-      <a class="cv-btn" >Download CV</a>
-
-      <div class="social-icons">
-        <a href="#"><i class="fab fa-facebook"></i></a>
-        <a href="#"><i class="fab fa-instagram"></i></a>
-        <a href="#"><i class="fab fa-linkedin"></i></a>
-        <a href="#"><i class="fab fa-youtube"></i></a>
+  <!-- شاشة التحميل -->
+  <div id="loader" class="loader-overlay" role="status" aria-live="polite">
+    <div class="loader-card" aria-hidden="false">
+      <div class="progress-wrap" aria-hidden="true">
+        <div id="progress" class="progress" style="--perc:0;"></div>
+        <div class="progress-label">
+          <div id="percent">0%</div>
+          <div class="progress-sub" id="countdown">10s</div>
+        </div>
       </div>
+
+      <div class="loader-text">أهلا وسهلا بك أخي الكريم</div>
+      <div class="loader-small">انتظر قليلا ريثما يتم تحميل الباقات الخاصة بك</div>
     </div>
+  </div>
 
-    <div class="hero-image">
-      <div class="blue-bg"></div>
-      <img src="https://i.imgur.com/cNNqUd5.png" alt="Profile">
+  <!-- محتوى الصفحة (سيظهر بعد انتهاء التحميل) -->
+  <div id="mainPage" class="page" aria-hidden="true" style="display:none;">
+    <div class="card">
+      <div class="table-header">الباقات الدائمة للخطوط مسبقة الدفع *111#</div>
+      <table aria-label="باقات">
+        <thead>
+          <tr>
+            <th>اسم الباقة</th><th>الانترنت</th><th>دقائق</th><th>رسائل</th><th>الصلاحية</th><th>السعر</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="section-row"><td colspan="6">الباقات اليومية</td></tr>
+          <tr><td>الباقة اليومية 1</td><td>2 GB</td><td>100</td><td>100</td><td>1 يوم (نهاية يوم التفعيل)</td><td>,000</td></tr>
+
+          <tr class="section-row"><td colspan="6">الباقات الأسبوعية</td></tr>
+          <tr><td>الباقة الأسبوعية الأولى</td><td>1 GB</td><td>100</td><td>100</td><td>7 أيام</td><td>,000</td></tr>
+          <tr><td>الباقة الأسبوعية الثانية</td><td>3 GB</td><td>200</td><td>200</td><td>7 أيام</td><td>,000</td></tr>
+
+          <tr class="section-row"><td colspan="6">الباقات الشهرية</td></tr>
+          <tr><td>الباقة الشهرية الأولى</td><td>1.5 GB</td><td>300</td><td>300</td><td>30 يوم</td><td>,000</td></tr>
+          <tr><td>الباقة الشهرية الثانية</td><td>6 GB</td><td>400</td><td>400</td><td>30 يوم</td><td>,000</td></tr>
+          <tr><td>الباقة الشهرية الثالثة</td><td>10 GB</td><td>500</td><td>500</td><td>30 يوم</td><td>,000</td></tr>
+          <tr><td>الباقة الشهرية الرابعة</td><td>20 GB</td><td>600</td><td>600</td><td>30 يوم</td><td>,000</td></tr>
+          <tr><td>الباقة الشهرية الخامسة</td><td>35 GB</td><td>700</td><td>700</td><td>30 يوم</td><td>,000</td></tr>
+          <tr><td>الباقة الشهرية السادسة</td><td>75 GB</td><td>800</td><td>800</td><td>30 يوم</td><td>,000</td></tr>
+
+          <tr class="section-row"><td colspan="6">باقات 90 يوم</td></tr>
+          <tr><td>باقة 90 يوم الأولى</td><td>30 GB</td><td>1000</td><td>1000</td><td>90 يوم</td><td>,000</td></tr>
+          <tr><td>باقة 90 يوم الثانية</td><td>60 GB</td><td>2500</td><td>2500</td><td>90 يوم</td><td>,000</td></tr>
+
+        </tbody>
+      </table>
+
+      <div style="padding:12px;color:#444;font-size:13px;">ملاحظة: يمكنك تعديل الأرقام والنصوص داخل الكود حسب الحاجة.</div>
     </div>
-  </section>
+  </div>
 
+  <script>
+    (function(){
+      const totalSeconds = 10; // مدة التحميل بالثواني
+      let elapsed = 0;
+      const stepMs = 100; // تحديث كل 100ms لنعطي سلاسة
+      const steps = (totalSeconds*1000)/stepMs;
+      const progressEl = document.getElementById('progress');
+      const percentEl = document.getElementById('percent');
+      const countdownEl = document.getElementById('countdown');
+      const loader = document.getElementById('loader');
+      const main = document.getElementById('mainPage');
 
+      let currentStep = 0;
+
+      const t = setInterval(()=>{
+        currentStep++;
+        const perc = Math.min(100, Math.round(currentStep / steps * 100));
+        // حدّث CSS var
+        progressEl.style.setProperty('--perc', perc);
+        percentEl.textContent = perc + '%';
+
+        // حساب الثواني المتبقية
+        const secondsLeft = Math.ceil(totalSeconds - (currentStep * stepMs)/1000);
+        countdownEl.textContent = (secondsLeft > 0 ? secondsLeft + 's' : '0s');
+
+        if (currentStep >= steps){
+          clearInterval(t);
+          // اختفاء تدريجي
+          loader.classList.add('hidden');
+          // تأخير صغير لظهور الصفحة بعد الانتهاء من انتقال الاختفاء
+          setTimeout(()=>{
+            loader.style.display = 'none';
+            main.style.display = 'block';
+            main.setAttribute('aria-hidden', 'false');
+            // تمرير بسيط للتركيز (اختياري)
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }, 650);
+        }
+      }, stepMs);
+    })();
+  </script>
 
 </body>
 </html>
-
